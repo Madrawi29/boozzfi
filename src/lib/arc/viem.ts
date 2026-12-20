@@ -2,7 +2,25 @@ import { createPublicClient, formatUnits, http, isAddress, type Hash } from "vie
 import { arcTestnet } from "viem/chains";
 import { ARC_TESTNET, getExplorerTxUrl } from "./config";
 
-export const arcTestnetChain = arcTestnet;
+// viem's bundled Arc Testnet definition still points at the retired
+// arc.network RPC endpoints, which breaks Privy embedded-wallet requests
+// (including Swap) even though connect succeeds. Override with the current
+// official endpoints from ARC_TESTNET.
+export const arcTestnetChain = {
+  ...arcTestnet,
+  rpcUrls: {
+    default: {
+      http: [ARC_TESTNET.rpcUrl],
+      webSocket: [ARC_TESTNET.websocketUrl],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: "Arc Explorer",
+      url: ARC_TESTNET.explorerUrl,
+    },
+  },
+} as const;
 
 export const arcPublicClient = createPublicClient({
   chain: arcTestnetChain,
