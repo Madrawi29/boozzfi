@@ -432,7 +432,7 @@ export async function seedIfNeeded() {
     rpcLatencyMs: 142,
     status: "healthy",
     isTestnet: true,
-    explorerUrl: "https://testnet.arcscan.app"
+    explorerUrl: "https://explorer.testnet.arc.io"
   });
   await db.insert(schema.portfolioSnapshots).values({
     id: "portfolio_demo_001",
@@ -518,7 +518,7 @@ export async function ensureArcIntegrationDefaults() {
     .update(schema.chains)
     .set({
       chainId: 5042002,
-      explorerUrl: "https://testnet.arcscan.app",
+      explorerUrl: "https://explorer.testnet.arc.io",
       status: "healthy",
       isTestnet: true
     })

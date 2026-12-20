@@ -1,7 +1,7 @@
 import type { BridgeChain } from "./bridgeUsdc";
 import { PHAROS_TESTNET } from "./pharos";
 
-const ARC_EXPLORER_URL = "https://testnet.arcscan.app";
+const ARC_EXPLORER_URL = "https://explorer.testnet.arc.io";
 
 const BRIDGE_EXPLORER_TX_URL: Record<BridgeChain, string> = {
   Ethereum_Sepolia: "https://sepolia.etherscan.io/tx",

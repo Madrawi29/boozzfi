@@ -49,8 +49,8 @@ BETTER_AUTH_URL=http://127.0.0.1:3000
 NEXT_PUBLIC_APP_NAME=B00ZZ FI
 NEXT_PUBLIC_PRIVY_APP_ID=your-privy-app-id
 NEXT_PUBLIC_ARC_TESTNET_CHAIN_ID=5042002
-NEXT_PUBLIC_ARC_TESTNET_RPC_URL=https://rpc.testnet.arc.network
-NEXT_PUBLIC_ARC_TESTNET_EXPLORER_URL=https://testnet.arcscan.app
+NEXT_PUBLIC_ARC_TESTNET_RPC_URL=https://rpc.testnet.arc.io
+NEXT_PUBLIC_ARC_TESTNET_EXPLORER_URL=https://explorer.testnet.arc.io
 NEXT_PUBLIC_ARC_TESTNET_FAUCET_URL=https://faucet.circle.com
 ```
 

@@ -12,7 +12,7 @@ export const SUPPORTED_NETWORKS: SupportedNetwork[] = [
     key: "Arc_Testnet",
     label: "Arc Testnet",
     chainId: 5042002,
-    explorerTxUrl: "https://testnet.arcscan.app/tx",
+    explorerTxUrl: "https://explorer.testnet.arc.io/tx",
   },
   {
     key: "Ethereum_Sepolia",

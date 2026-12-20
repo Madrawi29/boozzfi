@@ -27,7 +27,7 @@ const RPC_URL: Record<BridgeChain, string> = {
   Avalanche_Fuji: "https://api.avax-test.network/ext/bc/C/rpc",
   Optimism_Sepolia: "https://sepolia.optimism.io",
   Pharos_Testnet: PHAROS_TESTNET.rpcUrl,
-  Arc_Testnet: "https://rpc.testnet.arc.network",
+  Arc_Testnet: "https://rpc.testnet.arc.io",
 };
 
 const CHAIN_ID: Record<BridgeChain, number> = {

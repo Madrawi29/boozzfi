@@ -12,14 +12,28 @@ export function getCircleKitKey() {
     .find((value): value is string => isCircleKitKey(value));
 }
 
+const CURRENT_ARC_RPC_URL = "https://rpc.testnet.arc.io";
+const CURRENT_ARC_WS_URL = "wss://rpc.testnet.arc.io";
+const CURRENT_ARC_EXPLORER_URL = "https://explorer.testnet.arc.io";
+
+// The old arc.network endpoints were retired; ignore stale values that may
+// still be present in deployment environment variables.
+function currentArcUrl(value: string | undefined, fallback: string) {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed.includes("arc.network") || trimmed.includes("testnet.arcscan.app")) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 export const ARC_TESTNET = {
   id: "arc-testnet",
   appKitChain: "Arc_Testnet",
   name: "Arc Testnet",
   chainId: Number(process.env.NEXT_PUBLIC_ARC_TESTNET_CHAIN_ID || ArcTestnet.chainId),
-  rpcUrl: process.env.NEXT_PUBLIC_ARC_TESTNET_RPC_URL || "https://rpc.testnet.arc.network",
-  websocketUrl: process.env.NEXT_PUBLIC_ARC_TESTNET_WS_URL || "wss://rpc.testnet.arc.network",
-  explorerUrl: process.env.NEXT_PUBLIC_ARC_TESTNET_EXPLORER_URL || "https://testnet.arcscan.app",
+  rpcUrl: currentArcUrl(process.env.NEXT_PUBLIC_ARC_TESTNET_RPC_URL, CURRENT_ARC_RPC_URL),
+  websocketUrl: currentArcUrl(process.env.NEXT_PUBLIC_ARC_TESTNET_WS_URL, CURRENT_ARC_WS_URL),
+  explorerUrl: currentArcUrl(process.env.NEXT_PUBLIC_ARC_TESTNET_EXPLORER_URL, CURRENT_ARC_EXPLORER_URL),
   faucetUrl: process.env.NEXT_PUBLIC_ARC_TESTNET_FAUCET_URL || "https://faucet.circle.com",
   nativeCurrency: {
     name: "USDC",
