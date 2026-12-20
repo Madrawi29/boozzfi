@@ -3,7 +3,7 @@ import { Providers } from "./providers";
 
 export const metadata = {
   title: "B00ZZ FI",
-  description: "Blue Flame DeFi Suite on Arc Testnet",
+  description: "B00ZZ FI — DeFi, made simple on Arc Testnet.",
 };
 
 export default function RootLayout({

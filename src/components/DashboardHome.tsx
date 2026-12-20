@@ -55,11 +55,17 @@ type ArcStatus = {
   error?: string;
 };
 
-const ACTIONS = [
+const PRIMARY_ACTIONS = [
+  {
+    href: "/buy-usdc",
+    label: "Top Up",
+    detail: "Add testnet USDC",
+    icon: "buy",
+  },
   {
     href: "/send",
     label: "Send",
-    detail: "Move Arc Testnet tokens",
+    detail: "Send tokens to a wallet",
     icon: "send",
   },
   {
@@ -68,6 +74,15 @@ const ACTIONS = [
     detail: "USDC, EURC, cirBTC",
     icon: "swap",
   },
+  {
+    href: "#earn",
+    label: "Earn",
+    detail: "LP Vault and Lending",
+    icon: "lending",
+  },
+] as const;
+
+const ADVANCED_ACTIONS = [
   {
     href: "/bridge",
     label: "Bridge",
@@ -83,7 +98,7 @@ const ACTIONS = [
   {
     href: "/liquidity",
     label: "LP / Vault",
-    detail: "USDC, EURC, cirBTC, BOOZZ",
+    detail: "Manage liquidity positions",
     icon: "liquidity",
   },
   {
@@ -92,13 +107,13 @@ const ACTIONS = [
     detail: "Supply, borrow, repay",
     icon: "lending",
   },
-  {
-    href: "/buy-usdc",
-    label: "Buy USDC",
-    detail: "Xendit Test Mode",
-    icon: "buy",
-  },
 ] as const;
+
+const ACTIONS = [...PRIMARY_ACTIONS, ...ADVANCED_ACTIONS] as const;
+
+type ExperienceMode = "simple" | "pro";
+
+const EXPERIENCE_MODE_STORAGE_KEY = "boozzfi-experience-mode";
 
 const DASHBOARD_FETCH_TIMEOUT_MS = 4000;
 const REFRESH_INTERVAL_MS = 30000;
@@ -456,6 +471,22 @@ export function DashboardHome() {
   const [status, setStatus] = useState("Preparing Arc Testnet dashboard...");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [addressCopied, setAddressCopied] = useState(false);
+  const [experienceMode, setExperienceMode] =
+    useState<ExperienceMode>("simple");
+
+  useEffect(() => {
+    const savedMode = window.localStorage.getItem(
+      EXPERIENCE_MODE_STORAGE_KEY,
+    );
+    if (savedMode === "simple" || savedMode === "pro") {
+      setExperienceMode(savedMode);
+    }
+  }, []);
+
+  const changeExperienceMode = (mode: ExperienceMode) => {
+    setExperienceMode(mode);
+    window.localStorage.setItem(EXPERIENCE_MODE_STORAGE_KEY, mode);
+  };
 
   useEffect(() => {
     const walletNetwork = getNetworkByChainId(chainId);
@@ -602,36 +633,41 @@ export function DashboardHome() {
         <nav className={styles.nav} aria-label="Primary">
           <Link className={`${styles.navItem} ${styles.active}`} href="/">
             <span className={styles.navIcon}>◆</span>
-            Dashboard
-          </Link>
-          <Link className={styles.navItem} href="/send">
-            <span className={styles.navIcon}>↗</span>
-            Send
+            Home
           </Link>
           <Link className={styles.navItem} href="/swap">
             <span className={styles.navIcon}>⇄</span>
             Swap
           </Link>
-          <Link className={styles.navItem} href="/bridge">
-            <span className={styles.navIcon}>BR</span>
-            Bridge
+          <Link className={styles.navItem} href="#earn">
+            <span className={styles.navIcon}>%</span>
+            Earn
           </Link>
-          <Link className={styles.navItem} href="/gateway">
-            <span className={styles.navIcon}>GW</span>
-            Gateway
+          <Link className={styles.navItem} href="#activity">
+            <span className={styles.navIcon}>≡</span>
+            Activity
           </Link>
-          <Link className={styles.navItem} href="/liquidity">
-            <span className={styles.navIcon}>LP</span>
-            LP / Vault
-          </Link>
-          <Link className={styles.navItem} href="/lending">
-            <span className={styles.navIcon}>LD</span>
-            Lending
-          </Link>
-          <Link className={styles.navItem} href="/buy-usdc">
-            <span className={styles.navIcon}>$</span>
-            Buy USDC
-          </Link>
+          {experienceMode === "pro" ? (
+            <>
+              <p className={styles.navSectionLabel}>Advanced</p>
+              <Link className={styles.navItem} href="/bridge">
+                <span className={styles.navIcon}>BR</span>
+                Bridge
+              </Link>
+              <Link className={styles.navItem} href="/gateway">
+                <span className={styles.navIcon}>GW</span>
+                Gateway
+              </Link>
+              <Link className={styles.navItem} href="/liquidity">
+                <span className={styles.navIcon}>LP</span>
+                LP / Vault
+              </Link>
+              <Link className={styles.navItem} href="/lending">
+                <span className={styles.navIcon}>LD</span>
+                Lending
+              </Link>
+            </>
+          ) : null}
         </nav>
 
         <div className={styles.sideStatus}>
@@ -655,6 +691,39 @@ export function DashboardHome() {
 
       <section className={styles.workspace}>
         <header className={styles.header}>
+          <div className={styles.headerIntro}>
+            <p className={styles.eyebrow}>B00ZZ FI · Arc Testnet</p>
+            <h1>DeFi, made simple.</h1>
+            <p className={styles.headerSubtitle}>
+              Your balance, assets, and next action — all in one place.
+            </p>
+            <div
+              aria-label="Experience mode"
+              className={styles.modeToggle}
+              role="group"
+            >
+              <button
+                aria-pressed={experienceMode === "simple"}
+                className={
+                  experienceMode === "simple" ? styles.modeActive : undefined
+                }
+                onClick={() => changeExperienceMode("simple")}
+                type="button"
+              >
+                Simple
+              </button>
+              <button
+                aria-pressed={experienceMode === "pro"}
+                className={
+                  experienceMode === "pro" ? styles.modeActive : undefined
+                }
+                onClick={() => changeExperienceMode("pro")}
+                type="button"
+              >
+                Pro
+              </button>
+            </div>
+          </div>
           <div className={styles.headerActions}>
             {authenticated ? (
               <>
@@ -744,12 +813,12 @@ export function DashboardHome() {
           <section className={`${styles.panel} ${styles.balancePanel}`}>
             <div className={styles.panelHeader}>
               <div>
-                <p className={styles.cardLabel}>Portfolio Assets</p>
+                <p className={styles.cardLabel}>Total Balance</p>
                 <h2>{formatUsd(totalPortfolioValueUsd)}</h2>
                 <span className={styles.muted}>
                   {address
                     ? `${latestPriceUpdateText} for wallet ${shortAddress}`
-                    : "Connect wallet to read USDC, EURC, and cirBTC value"}
+                    : "Connect your wallet to see your Arc Testnet balance"}
                 </span>
               </div>
               <button
@@ -761,38 +830,13 @@ export function DashboardHome() {
               </button>
             </div>
 
-            <div className={styles.chart} aria-hidden="true">
-              <svg viewBox="0 0 760 180" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="lineFill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#1769ff" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="#34d399" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0 124 C60 74 95 126 145 96 C205 58 218 130 275 98 C337 58 374 70 420 105 C476 147 501 56 569 70 C624 83 633 38 684 54 C720 64 730 35 760 39 L760 180 L0 180 Z"
-                  fill="url(#lineFill)"
-                />
-                <path
-                  d="M0 124 C60 74 95 126 145 96 C205 58 218 130 275 98 C337 58 374 70 420 105 C476 147 501 56 569 70 C624 83 633 38 684 54 C720 64 730 35 760 39"
-                  fill="none"
-                  stroke="#0f4fe6"
-                  strokeLinecap="round"
-                  strokeWidth="6"
-                />
-                <circle cx="760" cy="39" fill="#0f4fe6" r="9" />
-              </svg>
-            </div>
-
-            <div className={styles.portfolioSummary}>
-              <div>
-                <span>Priced Assets</span>
-                <strong>{pricedTokens.length}</strong>
-              </div>
-              <div>
-                <span>Total Coins</span>
-                <strong>{walletTokens.length}</strong>
-              </div>
+            <div className={styles.assetsHeader}>
+              <h3>Your Assets</h3>
+              <span>
+                {walletTokens.length > 0
+                  ? `${pricedTokens.length} priced · ${walletTokens.length} total`
+                  : "USDC · EURC · cirBTC · BOOZZ"}
+              </span>
             </div>
 
             <div className={styles.tokenList}>
@@ -819,30 +863,103 @@ export function DashboardHome() {
                 ))
               ) : (
                 <div className={styles.emptyAssets}>
-                  Connect wallet to read Arc Testnet assets.
+                  <strong>Start in three simple steps</strong>
+                  <ol>
+                    <li>Connect your wallet</li>
+                    <li>Get testnet USDC from the faucet or Top Up</li>
+                    <li>Send, swap, or start earning</li>
+                  </ol>
                 </div>
               )}
             </div>
           </section>
 
           <section className={`${styles.panel} ${styles.actionsPanel}`}>
-            <p className={styles.cardLabel}>Quick Actions</p>
+            <p className={styles.cardLabel}>What would you like to do?</p>
             <div className={styles.actions}>
-              {ACTIONS.map((action) => (
-                <Link className={styles.actionCard} href={action.href} key={action.href}>
+              {PRIMARY_ACTIONS.map((action, index) => (
+                <Link
+                  className={`${styles.actionCard} ${index === 0 ? styles.actionPrimary : ""}`}
+                  href={action.href}
+                  key={action.label}
+                >
+                  <span className={styles.actionIconWrap}>
+                    <ActionIcon name={action.icon} />
+                  </span>
                   <span>
                     <strong>{action.label}</strong>
                     <small>{action.detail}</small>
                   </span>
-                  <ActionIcon name={action.icon} />
                 </Link>
               ))}
             </div>
+            {experienceMode === "simple" ? (
+              <p className={styles.modeHint}>
+                Need Bridge or Gateway? Switch to Pro Mode to show advanced
+                tools.
+              </p>
+            ) : null}
           </section>
 
-          <section className={`${styles.panel} ${styles.activityPanel}`}>
+          <section
+            className={`${styles.panel} ${styles.earnPanel}`}
+            id="earn"
+          >
             <div className={styles.panelHeaderCompact}>
-              <p className={styles.cardLabel}>Recent Activity</p>
+              <div>
+                <p className={styles.cardLabel}>Earn</p>
+                <p className={styles.sectionSubtitle}>
+                  Choose how your testnet assets work for you.
+                </p>
+              </div>
+              <span className={styles.earnBadge}>Testnet</span>
+            </div>
+            <div className={styles.earnGrid}>
+              <Link className={styles.earnCard} href="/liquidity">
+                <span className={styles.actionIconWrap}>
+                  <ActionIcon name="liquidity" />
+                </span>
+                <strong>LP Vault</strong>
+                <small>Provide liquidity with USDC, EURC, cirBTC, or BOOZZ.</small>
+                <span className={styles.earnLink}>Open LP Vault →</span>
+              </Link>
+              <Link className={styles.earnCard} href="/lending">
+                <span className={styles.actionIconWrap}>
+                  <ActionIcon name="lending" />
+                </span>
+                <strong>Lending</strong>
+                <small>Supply assets, borrow, and repay in one place.</small>
+                <span className={styles.earnLink}>Open Lending →</span>
+              </Link>
+            </div>
+          </section>
+
+          {experienceMode === "pro" ? (
+            <section className={`${styles.panel} ${styles.advancedPanel}`}>
+              <p className={styles.cardLabel}>Advanced Tools</p>
+              <div className={styles.advancedGrid}>
+                {ADVANCED_ACTIONS.map((action) => (
+                  <Link
+                    className={styles.advancedCard}
+                    href={action.href}
+                    key={action.href}
+                  >
+                    <span className={styles.actionIconWrap}>
+                      <ActionIcon name={action.icon} />
+                    </span>
+                    <span>
+                      <strong>{action.label}</strong>
+                      <small>{action.detail}</small>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <section className={`${styles.panel} ${styles.activityPanel}`} id="activity">
+            <div className={styles.panelHeaderCompact}>
+              <p className={styles.cardLabel}>Activity</p>
               <span className={styles.muted}>
                 {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString()}` : status}
               </span>
@@ -856,6 +973,14 @@ export function DashboardHome() {
                 <span>Time</span>
               </div>
 
+              {activities.length === 0 ? (
+                <div className={styles.emptyActivity}>
+                  <strong>No activity yet</strong>
+                  <span>
+                    Your sends, swaps, and Earn transactions will appear here.
+                  </span>
+                </div>
+              ) : null}
               {activities.map((activity) => (
                 <a
                   className={styles.activityRow}
@@ -890,7 +1015,7 @@ export function DashboardHome() {
           </section>
 
           <section className={`${styles.panel} ${styles.contactPanel}`}>
-            <p className={styles.cardLabel}>Contact</p>
+            <p className={styles.cardLabel}>Official Links</p>
             <div className={styles.contactList}>
               <a
                 className={styles.contactItem}
